@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8" />
+    <title>PRAXI - Test assertività (Profilo di Gillan)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        :root {
+            --praxi-blue: #002855;
+            --wasabi-green: #cce97f;
+            --cool-grey: #eef1f8;
+            --white: #ffffff;
+        }
+        * {
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--cool-grey);
+            color: #222222;
+        }
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background-color: var(--praxi-blue);
+            color: var(--white);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        header .brand {
+            font-weight: bold;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+        }
+        header .title {
+            font-size: 1rem;
+        }
+        main {
+            max-width: 900px;
+            margin: 20px auto;
+            background-color: var(--white);
+            padding: 20px 24px 30px 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            min-height: calc(100vh - 80px); /* per evitare tutto concentrato in alto */
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+        h1.page-title {
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+            color: var(--praxi-blue);
+        }
+        .intro {
+            margin-bottom: 20px;
+            background-color: var(--cool-grey);
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        .centered {
+            text-align: center;
+        }
+        .btn-start {
+            margin-top: 12px;
+            padding: 10px 18px;
+            border-radius: 4px;
+            border: none;
+            background-color: var(--wasabi-green);
+            color: #000000;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        .question-container {
+            margin-top: 16px;
+        }
+        .progress {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            color: var(--praxi-blue);
+            font-weight: bold;
+        }
+        .question-text {
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+        .scale-legend {
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            color: #555555;
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .option-btn {
+            flex: 1 1 180px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--praxi-blue);
+            background-color: var(--white);
+            color: var(--praxi-blue);
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-align: left;
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.05s ease;
+        }
+        .option-btn:hover {
+            background-color: var(--cool-grey);
+        }
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+        .buttons-row {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .btn-secondary, .btn-primary {
+            padding: 8px 14px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .btn-secondary {
+            background-color: var(--cool-grey);
+            color: var(--praxi-blue);
+        }
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+        .btn-primary {
+            background-color: var(--praxi-blue);
+            color: var(--white);
+        }
+        .hidden {
+            display: none;
+        }
+        .results-section {
+            margin-top: 10px;
+        }
+        .results-summary {
+            background-color: var(--cool-grey);
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+        .scores-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+        }
+        .scores-table th, .scores-table td {
+            border: 1px solid #cccccc;
+            padding: 6px 8px;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+        .scores-table th {
+            background-color: var(--cool-grey);
+        }
+        .profile-description {
+            margin-bottom: 16px;
+        }
+        .profile-description h3 {
+            margin: 8px 0 4px 0;
+            color: var(--praxi-blue);
+            font-size: 1rem;
+        }
+        .profile-description p {
+            margin: 0 0 6px 0;
+            font-size: 0.9rem;
+        }
+        .chart-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+        #radarCanvas {
+            background-color: var(--white);
+            border: 1px solid var(--cool-grey);
+        }
+        .download-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+        .btn-download {
+            padding: 8px 14px;
+            border-radius: 4px;
+            border: none;
+            background-color: var(--wasabi-green);
+            color: #000000;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* Ottimizzazione specifica per schermi piccoli (cellulari in verticale) */
+        @media (max-width: 600px) {
+            header {
+                position: static; /* niente header sticky sul mobile per evitare ammasso in alto */
+                padding: 8px 12px;
+            }
+            header .title {
+                font-size: 0.85rem;
+            }
+            main {
+                margin: 10px;
+                padding: 16px 14px 22px 14px;
+                min-height: auto; /* lascia espandere naturalmente */
+            }
+            h1.page-title {
+                font-size: 1.2rem;
+                text-align: center;
+            }
+            .intro {
+                font-size: 0.85rem;
+            }
+            .question-container {
+                margin-top: 20px;
+            }
+            .options {
+                flex-direction: column;
+            }
+            .option-btn {
+                flex: 1 1 auto;
+                width: 100%;
+            }
+            .buttons-row {
+                justify-content: space-between;
+            }
+            #radarCanvas {
+                width: 100%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">PRAXI</div>
+        <div class="title">Test assertività – Profilo di Gillan</div>
+    </header>
+    <main>
+        <h1 class="page-title">Test assertività</h1>
+
+        <!-- Schermata iniziale con pulsante "Inizia il test" -->
+        <div id="start-section">
+            <div class="intro">
+                <p><strong>Benvenuto/a nel Test di assertività basato sul profilo di Gillan.</strong></p>
+                <p>Il questionario è composto da 36 affermazioni. Ti verrà chiesto di indicare, per ciascuna, quanto spesso ti comporti in quel modo. Alla fine otterrai un profilo articolato su tre stili: Assertività, Aggressività, Passività.</p>
+                <p>Il risultato è uno strumento di autovalutazione a supporto della riflessione personale e del confronto guidato dal facilitatore.</p>
+            </div>
+            <div class="centered">
+                <button class="btn-start" id="btn-start">Inizia il test</button>
+            </div>
+        </div>
+
+        <!-- Sezione quiz (mostrata solo dopo il click su "Inizia il test") -->
+        <div id="quiz-section" class="hidden">
+            <div class="intro">
+                <strong>Istruzioni per il partecipante</strong><br />
+                Per ognuna delle affermazioni riportate, scegli un punteggio da 1 a 4 in base a quanto spesso ti comporti in quel modo:<br />
+                <ul>
+                    <li><strong>4</strong> = sempre o quasi sempre (90–100% delle volte)</li>
+                    <li><strong>3</strong> = spesso (50–90% delle volte)</li>
+                    <li><strong>2</strong> = raramente (10–50% delle volte)</li>
+                    <li><strong>1</strong> = mai o quasi mai (0–10% delle volte)</li>
+                </ul>
+                Rispondi in modo spontaneo, senza pensare troppo a cosa sarebbe "giusto" rispondere.
+            </div>
+            <div class="question-container">
+                <div class="progress" id="progress"></div>
+                <div class="question-text" id="question-text"></div>
+                <div class="scale-legend">Seleziona l'opzione che descrive meglio quanto spesso ti comporti così.</div>
+                <div class="options">
+                    <button class="option-btn" data-value="1" id="opt1">1 – Mai o quasi mai</button>
+                    <button class="option-btn" data-value="2" id="opt2">2 – Raramente</button>
+                    <button class="option-btn" data-value="3" id="opt3">3 – Spesso</button>
+                    <button class="option-btn" data-value="4" id="opt4">4 – Sempre o quasi sempre</button>
+                </div>
+                <div class="buttons-row">
+                    <button class="btn-secondary" id="btn-back">Indietro</button>
+                    <button class="btn-primary" id="btn-next">Avanti</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-section" class="results-section hidden">
+            <h2>Risultati del profilo</h2>
+            <div class="results-summary" id="results-summary"></div>
+            <table class="scores-table">
+                <thead>
+                    <tr>
+                        <th>Stile</th>
+                        <th>Punteggio (min 12 - max 48)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Assertività</td>
+                        <td id="score-assertivita"></td>
+                    </tr>
+                    <tr>
+                        <td>Aggressività</td>
+                        <td id="score-aggressivita"></td>
+                    </tr>
+                    <tr>
+                        <td>Passività</td>
+                        <td id="score-passivita"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="chart-container">
+                <canvas id="radarCanvas" width="600" height="420"></canvas>
+            </div>
+
+            <div class="profile-description">
+                <h3>Assertività</h3>
+                <p>Stile caratterizzato da chiarezza comunicativa, rispetto reciproco, capacità di esprimere bisogni e opinioni senza imporle. La persona assertiva tutela i propri diritti, ascolta l’altro e cerca soluzioni che tengano conto di entrambi.</p>
+                <h3>Aggressività</h3>
+                <p>Stile centrato sull’imposizione delle proprie idee e dei propri bisogni, con tendenza a controllare, dirigere o sovrastare gli altri. Può portare a risultati nel breve periodo, ma spesso danneggia la relazione e riduce la collaborazione.</p>
+                <h3>Passività</h3>
+                <p>Stile orientato all’evitamento del conflitto e alla rinuncia ad esprimere bisogni e opinioni. La persona passiva tende a subire le decisioni altrui, con il rischio di accumulare frustrazione e ridurre la propria efficacia personale.</p>
+            </div>
+
+            <div class="download-row">
+                <button class="btn-download" id="btn-download">Scarica immagine del risultato</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Dati delle domande e mappatura sugli stili
+        const questions = [
+            { id: 1,  text: 'Ho facilità di prendermi carico di qualsiasi situazione',                                   style: 'aggressivita' },
+            { id: 2,  text: 'Mi adeguo ai piccoli riti della vita sociale, anche se non li condivido',                   style: 'passivita' },
+            { id: 3,  text: 'Quando mi trovo a litigare, non altero il volume della voce',                               style: 'assertivita' },
+            { id: 4,  text: 'Non ho nessuna difficoltà a fissare a lungo una persona negli occhi',                       style: 'aggressivita' },
+            { id: 5,  text: 'Mi sentirei perso se improvvisamente mi si chiedesse di affrontare un’emergenza',          style: 'passivita' },
+            { id: 6,  text: 'Quando mi sento nervoso mi strofino le mani',                                              style: 'passivita' },
+            { id: 7,  text: 'Se la situazione lo richiede non esito ad alzare la voce',                                 style: 'aggressivita' },
+            { id: 8,  text: 'Per farmi strada nella vita, non uso né il sarcasmo né l’ironia',                          style: 'assertivita' },
+            { id: 9,  text: 'Penso che ogni persona abbia il diritto a comportarsi come meglio crede',                  style: 'assertivita' },
+            { id: 10, text: 'Ho facilità a dire quello che penso anche quando ciò contrasta con il punto di vista degli altri', style: 'aggressivita' },
+            { id: 11, text: 'Anche quando sono nervoso le mani non mi tremano affatto',                                 style: 'assertivita' },
+            { id: 12, text: 'Sono piuttosto critico nei confronti delle mie azioni',                                    style: 'passivita' },
+            { id: 13, text: 'Ho difficoltà a guardare dritto negli occhi la persona con cui sto litigando',             style: 'passivita' },
+            { id: 14, text: 'Per sottolineare un punto particolare della mia argomentazione, non ho difficoltà a puntare il dito contro uno dei miei interlocutori', style: 'aggressivita' },
+            { id: 15, text: 'Sono convinto che tutti dovrebbero comportarsi nei modi richiesti dall’educazione',       style: 'aggressivita' },
+            { id: 16, text: 'Sono tenace ed in genere raggiungo i miei obiettivi, costi quel che costi',                style: 'aggressivita' },
+            { id: 17, text: 'So che mi fa apparire nervoso il tremolio della mia voce quando litigo',                   style: 'passivita' },
+            { id: 18, text: 'Anche quando ascolto gli altri sono attento al mio punto di vista',                        style: 'assertivita' },
+            { id: 19, text: 'Anche quando gli altri ottengono da me delle concessioni, grazie alla simpatia che mi ispirano, mi assicuro che siano loro a decidere dei loro problemi', style: 'assertivita' },
+            { id: 20, text: 'Sono convinto che lasciar trasparire i propri sentimenti sia utile nel creare un buon rapporto', style: 'assertivita' },
+            { id: 21, text: 'Se qualcuno cerca di prendere il sopravvento su di me, gli rispondo per le rime',          style: 'aggressivita' },
+            { id: 22, text: 'Uso il sarcasmo per far sapere agli altri quello che penso di loro',                       style: 'aggressivita' },
+            { id: 23, text: 'Mi sento a disagio quando gli altri mi criticano',                                         style: 'passivita' },
+            { id: 24, text: 'Quando gli altri si sforzano di farmi fare qualcosa che non mi piace, riesco a trovare un compromesso che soddisfa tutti', style: 'assertivita' },
+            { id: 25, text: 'Non riesco a capire molte delle critiche che mi vengono rivolte',                          style: 'aggressivita' },
+            { id: 26, text: 'Tendo ad affrontare i problemi in modo cauto e democratico, coinvolgendo gli altri',       style: 'assertivita' },
+            { id: 27, text: 'Mi imbarazza comunicare agli altri i miei sentimenti e le mie emozioni',                  style: 'passivita' },
+            { id: 28, text: 'Quando discuto con qualcuno, sono pronto a preferire le sue proposte alle mie',           style: 'passivita' },
+            { id: 29, text: 'Se gli altri si trovano in mezzo alle difficoltà, è un loro problema',                    style: 'aggressivita' },
+            { id: 30, text: 'Ho difficoltà a mantenere il mio punto di vista quando entro in contatto con gli altri',  style: 'passivita' },
+            { id: 31, text: 'Ho imparato molto ascoltando gli altri',                                                  style: 'assertivita' },
+            { id: 32, text: 'Mi faccio facilmente intimidire dai prepotenti',                                          style: 'passivita' },
+            { id: 33, text: 'Penso che mostrare agli altri i propri sentimenti sia un segno di debolezza ed è per questa ragione che non lo faccio', style: 'aggressivita' },
+            { id: 34, text: 'Quando instauro un rapporto con gli altri, facilmente mi trovo a condividere i loro problemi', style: 'passivita' },
+            { id: 35, text: 'Trovo che mantenere saldamente il proprio punto di vista incoraggia l’altro ad accettare un compromesso', style: 'assertivita' },
+            { id: 36, text: 'Continuo a guardare gli altri, fino a che non mi accorgo che ciò li imbarazza',           style: 'assertivita' }
+        ];
+
+        let currentIndex = 0;
+        const answers = new Array(questions.length).fill(null);
+
+        const progressEl = document.getElementById('progress');
+        const questionTextEl = document.getElementById('question-text');
+        const btnBack = document.getElementById('btn-back');
+        const btnNext = document.getElementById('btn-next');
+        const optionButtons = document.querySelectorAll('.option-btn');
+
+        const startSection = document.getElementById('start-section');
+        const quizSection = document.getElementById('quiz-section');
+        const btnStart = document.getElementById('btn-start');
+
+        btnStart.addEventListener('click', () => {
+            startSection.classList.add('hidden');
+            quizSection.classList.remove('hidden');
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            progressEl.textContent = `Domanda ${currentIndex + 1} di ${questions.length}`;
+            questionTextEl.textContent = q.text;
+
+            // ripristina stato dei pulsanti
+            optionButtons.forEach(btn => {
+                btn.style.backgroundColor = 'var(--white)';
+                btn.style.color = 'var(--praxi-blue)';
+            });
+
+            const savedValue = answers[currentIndex];
+            if (savedValue !== null) {
+                const btn = document.querySelector(`.option-btn[data-value="${savedValue}"]`);
+                if (btn) {
+                    btn.style.backgroundColor = 'var(--wasabi-green)';
+                    btn.style.color = '#000000';
+                }
+            }
+
+            btnBack.disabled = currentIndex === 0;
+            btnNext.textContent = currentIndex === questions.length - 1 ? 'Vai ai risultati' : 'Avanti';
+
+            // assicurati che la domanda sia visibile anche su mobile
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleAnswer(value) {
+            const numericValue = parseInt(value, 10);
+            answers[currentIndex] = numericValue;
+
+            // evidenzia selezione
+            optionButtons.forEach(btn => {
+                btn.style.backgroundColor = 'var(--white)';
+                btn.style.color = 'var(--praxi-blue)';
+            });
+            const btn = document.querySelector(`.option-btn[data-value="${numericValue}"]`);
+            if (btn) {
+                btn.style.backgroundColor = 'var(--wasabi-green)';
+                btn.style.color = '#000000';
+            }
+
+            // auto-advance
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function goNext() {
+            if (answers[currentIndex] === null) {
+                // se non risposto, non avanzare
+                return;
+            }
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function goBack() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        optionButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const value = btn.getAttribute('data-value');
+                handleAnswer(value);
+            });
+        });
+
+        btnNext.addEventListener('click', goNext);
+        btnBack.addEventListener('click', goBack);
+
+        function computeScores() {
+            const scores = {
+                assertivita: 0,
+                aggressivita: 0,
+                passivita: 0
+            };
+            questions.forEach((q, idx) => {
+                const v = answers[idx];
+                if (v !== null) {
+                    scores[q.style] += v;
+                }
+            });
+            return scores;
+        }
+
+        function determineProfile(scores) {
+            const entries = Object.entries(scores);
+            entries.sort((a, b) => b[1] - a[1]);
+            const [first, second] = entries;
+            if (first[1] === second[1]) {
+                return 'Profilo tendenzialmente bilanciato tra gli stili, con possibili variazioni a seconda delle situazioni.';
+            }
+            switch (first[0]) {
+                case 'assertivita':
+                    return 'Stile prevalente: ASSERTIVO. Tendi a esprimere bisogni e opinioni con chiarezza, tenendo conto anche dell’altro. Questo stile facilita relazioni costruttive e negoziazioni efficaci.';
+                case 'aggressivita':
+                    return 'Stile prevalente: AGGRESSIVO. In alcune situazioni potresti privilegiare il risultato rispetto alla relazione, con il rischio di generare tensione o resistenza negli altri.';
+                case 'passivita':
+                    return 'Stile prevalente: PASSIVO. In alcune situazioni potresti faticare a far valere il tuo punto di vista, con il rischio di sotto-rappresentare i tuoi bisogni.';
+                default:
+                    return '';
+            }
+        }
+
+        function showResults() {
+            const scores = computeScores();
+            document.getElementById('quiz-section').classList.add('hidden');
+            const resultsSection = document.getElementById('results-section');
+            resultsSection.classList.remove('hidden');
+
+            document.getElementById('score-assertivita').textContent = scores.assertivita;
+            document.getElementById('score-aggressivita').textContent = scores.aggressivita;
+            document.getElementById('score-passivita').textContent = scores.passivita;
+
+            const summaryText = determineProfile(scores);
+            document.getElementById('results-summary').textContent = summaryText;
+
+            drawRadar(scores);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Radar chart 3 dimensioni
+        function drawRadar(scores) {
+            const canvas = document.getElementById('radarCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const width = canvas.width;
+            const height = canvas.height;
+            ctx.clearRect(0, 0, width, height);
+
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = Math.min(width, height) * 0.3; // circa 30% del lato minore
+            const maxScore = 48; // 12 item * 4
+
+            const labels = ['Assertività', 'Aggressività', 'Passività'];
+            const values = [scores.assertivita, scores.aggressivita, scores.passivita];
+            const angles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
+
+            // sfondo
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+
+            // griglia
+            ctx.strokeStyle = '#eef1f8';
+            ctx.lineWidth = 1;
+            const levels = 4;
+            for (let l = 1; l <= levels; l++) {
+                const r = (radius / levels) * l;
+                ctx.beginPath();
+                for (let i = 0; i < 3; i++) {
+                    const angle = angles[i];
+                    const x = centerX + r * Math.cos(angle);
+                    const y = centerY + r * Math.sin(angle);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.stroke();
+            }
+
+            // assi
+            ctx.strokeStyle = '#002855';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 3; i++) {
+                const angle = angles[i];
+                const x = centerX + radius * Math.cos(angle);
+                const y = centerY + radius * Math.sin(angle);
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+            }
+
+            // poligono dei punteggi
+            ctx.beginPath();
+            for (let i = 0; i < 3; i++) {
+                const normalized = values[i] / maxScore;
+                const r = radius * normalized;
+                const angle = angles[i];
+                const x = centerX + r * Math.cos(angle);
+                const y = centerY + r * Math.sin(angle);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(204, 233, 127, 0.6)'; // wasabi green semi-trasparente
+            ctx.strokeStyle = '#002855';
+            ctx.lineWidth = 2;
+            ctx.fill();
+            ctx.stroke();
+
+            // etichette
+            ctx.fillStyle = '#000000';
+            ctx.font = '10px Arial';
+            for (let i = 0; i < 3; i++) {
+                const angle = angles[i];
+                const labelRadius = radius + 30; // margine extra per leggibilità
+                const x = centerX + labelRadius * Math.cos(angle);
+                const y = centerY + labelRadius * Math.sin(angle);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(labels[i], x, y);
+            }
+        }
+
+        // download immagine
+        const btnDownload = document.getElementById('btn-download');
+        btnDownload.addEventListener('click', () => {
+            const canvas = document.getElementById('radarCanvas');
+            const link = document.createElement('a');
+            link.download = 'profilo_assertivita_gillan.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    </script>
+</body>
+</html>
